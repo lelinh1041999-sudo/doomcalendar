@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="doomsday">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doom Calendar</title>
+<style>
+  :root {
+    --bg-gradient: linear-gradient(180deg, #071b1e 0%, #0d2c36 54%, #13304a 100%);
+    --card-bg: rgba(9, 32, 38, 0.42);
+    --card-border: rgba(110, 231, 183, 0.36);
+    --accent: #6EE7B7;
+    --bar-bg: rgba(7, 24, 30, 0.86);
+    --text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  }
+  html[data-theme="ios"] {
+    --bg-gradient: linear-gradient(180deg, #1a60b6 0%, #3586dc 52%, #5ca3eb 100%);
+    --card-bg: rgba(255, 255, 255, 0.16);
+    --card-border: rgba(255, 255, 255, 0.28);
+    --accent: #BAE6FD;
+    --bar-bg: rgba(18, 66, 130, 0.86);
+  }
+  html[data-theme="wallpaper"] {
+    --bg-gradient: linear-gradient(145deg, #543dba 0%, #7c62db 52%, #a884e4 85%, #cb9ede 100%);
+    --card-bg: rgba(45, 24, 108, 0.28);
+    --card-border: rgba(255, 255, 255, 0.36);
+    --accent: #FDE68A;
+    --bar-bg: rgba(56, 36, 128, 0.86);
+  }
+  html[data-theme="mcu"] {
+    --bg-gradient: linear-gradient(180deg, #0a1430 0%, #102046 54%, #1b336b 100%);
+    --card-bg: rgba(12, 24, 56, 0.44);
+    --card-border: rgba(103, 232, 249, 0.36);
+    --accent: #67E8F9;
+    --bar-bg: rgba(10, 20, 48, 0.88);
+  }
+  html[data-theme="mcu_ironman"] {
+    --bg-gradient: linear-gradient(180deg, #3a0c12 0%, #5a1622 54%, #8c281e 100%);
+    --card-bg: rgba(68, 12, 18, 0.44);
+    --card-border: rgba(252, 211, 77, 0.40);
+    --accent: #FCD34D;
+    --bar-bg: rgba(52, 9, 14, 0.88);
+  }
+  html[data-theme="mcu_spiderman"] {
+    --bg-gradient: linear-gradient(180deg, #0e3f8a 0%, #1558b0 54%, #2b7ce0 100%);
+    --card-bg: rgba(14, 46, 104, 0.42);
+    --card-border: rgba(251, 113, 133, 0.42);
+    --accent: #FDA4AF;
+    --bar-bg: rgba(12, 42, 96, 0.88);
+  }
+  html[data-theme="mcu_thor"] {
+    --bg-gradient: linear-gradient(180deg, #0a1f44 0%, #0f2d5e 54%, #1a4e8f 100%);
+    --card-bg: rgba(12, 34, 72, 0.44);
+    --card-border: rgba(125, 211, 252, 0.42);
+    --accent: #7DD3FC;
+    --bar-bg: rgba(9, 27, 61, 0.88);
+  }
+  html[data-theme="mcu_strange"] {
+    --bg-gradient: linear-gradient(180deg, #1e0b45 0%, #2e1065 54%, #55218a 100%);
+    --card-bg: rgba(38, 14, 82, 0.44);
+    --card-border: rgba(253, 186, 116, 0.42);
+    --accent: #FDBA74;
+    --bar-bg: rgba(28, 10, 64, 0.88);
+  }
+  html[data-theme="doom"] {
+    --bg-gradient: linear-gradient(180deg, #0b2e20 0%, #0f3b28 54%, #185c3e 100%);
+    --card-bg: rgba(12, 44, 30, 0.42);
+    --card-border: rgba(110, 231, 183, 0.42);
+    --accent: #6EE7B7;
+    --bar-bg: rgba(10, 38, 26, 0.88);
+  }
+  html[data-theme="doomsday"] {
+    --bg-gradient: linear-gradient(180deg, #071b1e 0%, #0d2c36 54%, #13304a 100%);
+    --card-bg: rgba(9, 32, 38, 0.44);
+    --card-border: rgba(110, 231, 183, 0.42);
+    --accent: #6EE7B7;
+    --bar-bg: rgba(7, 24, 30, 0.88);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  }
+  html, body {
+    min-height: 100%;
+    color: #fff;
+    background: var(--bg-gradient);
+    background-attachment: fixed;
+  }
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-size: cover;
+    background-position: right center;
+    opacity: 0.72;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.55) 100%);
+  }
+  html[data-theme="doomsday"] .backdrop { background-image: url("doomsday_widget_bg.webp"); }
+  html[data-theme="doom"] .backdrop { background-image: url("doom_widget_bg.webp"); }
+  html[data-theme="mcu"] .backdrop { background-image: url("mcu_widget_bg.webp"); }
+  html[data-theme="mcu_ironman"] .backdrop { background-image: url("mcu_ironman_widget_bg.webp"); }
+  html[data-theme="mcu_spiderman"] .backdrop { background-image: url("mcu_spiderman_widget_bg.webp"); }
+  html[data-theme="mcu_thor"] .backdrop { background-image: url("mcu_thor_widget_bg.webp"); }
+  html[data-theme="mcu_strange"] .backdrop { background-image: url("mcu_strange_widget_bg.webp"); }
+  html[data-theme="ios"] .backdrop,
+  html[data-theme="midnight"] {
+    --bg-gradient: linear-gradient(180deg, #23252c 0%, #1b1d24 55%, #15171d 100%);
+    --card-bg: rgba(255, 255, 255, 0.07);
+    --card-border: rgba(255, 255, 255, 0.16);
+    --accent: #6EE7B7;
+    --bar-bg: rgba(18, 20, 26, 0.92);
+  }
+  html[data-theme="glass"] {
+    --bg-gradient: linear-gradient(145deg, #2e2456 0%, #3d2e6e 55%, #52397a 100%);
+    --card-bg: rgba(255, 255, 255, 0.10);
+    --card-border: rgba(233, 213, 255, 0.34);
+    --accent: #FDE68A;
+    --bar-bg: rgba(34, 24, 66, 0.90);
+  }
+  html[data-theme="wallpaper"] .backdrop,
+  html[data-theme="midnight"] .backdrop,
+  html[data-theme="transparent"] {
+    --bg-gradient: linear-gradient(145deg, #121826 0%, #1c263b 55%, #26334d 100%);
+    --card-bg: rgba(255, 255, 255, 0.08);
+    --card-border: rgba(255, 255, 255, 0.24);
+    --accent: #6EE7B7;
+    --bar-bg: rgba(18, 24, 38, 0.90);
+  }
+  html[data-theme="glass"] .backdrop,
+  html[data-theme="transparent"] .backdrop { display: none; }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 18px 16px 84px;
+  }
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+    text-shadow: var(--text-shadow);
+  }
+  .hero-left { display: flex; align-items: baseline; gap: 14px; }
+  .hero-day { font-size: 56px; font-weight: 300; line-height: 1; letter-spacing: -2px; }
+  .hero-meta h1 { font-size: 20px; font-weight: 600; }
+  .lunar-pill {
+    display: inline-block;
+    margin-top: 5px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--accent);
+    background: rgba(255,255,255,0.14);
+    border: 1px solid var(--card-border);
+  }
+  .hero-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--card-border);
+    background: var(--card-bg);
+    color: #fff;
+    padding: 8px 13px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(8px);
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-accent { border-color: var(--accent); color: var(--accent); }
+
+  .grid-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 720px) {
+    .grid-layout { grid-template-columns: 1.15fr 0.85fr; align-items: start; }
+  }
+
+  .card {
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+    padding: 15px;
+    backdrop-filter: blur(10px);
+  }
+  .cal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .cal-head h2 { font-size: 16px; font-weight: 600; }
+  .nav-btns { display: flex; gap: 6px; }
+  .nav-btn {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--card-border);
+    background: rgba(255,255,255,0.10);
+    color: #fff;
+    font-size: 15px;
+    cursor: pointer;
+  }
+
+  .weekdays, .days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+    text-align: center;
+  }
+  .weekdays div {
+    font-size: 11px;
+    font-weight: 600;
+    opacity: 0.72;
+    padding-bottom: 6px;
+  }
+  .day-cell {
+    border-radius: 12px;
+    padding: 6px 2px 5px;
+    min-height: 46px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid transparent;
+  }
+  .day-cell.empty { cursor: default; }
+  .day-cell .sol { font-size: 14px; font-weight: 600; line-height: 1.1; }
+  .day-cell .lun { font-size: 9.5px; opacity: 0.72; margin-top: 2px; }
+  .day-cell.lunar-first .lun { color: var(--accent); opacity: 1; font-weight: 600; }
+  .day-cell.jp-holiday .sol, .day-cell.sun .sol { color: #ff6b6b; }
+  .day-cell.sat .sol { color: #60a5fa; }
+  .day-cell.today {
+    background: rgba(255,255,255,0.20);
+    border-color: var(--accent);
+  }
+  .day-cell.selected {
+    background: rgba(255,255,255,0.28);
+    border-color: #fff;
+  }
+  .dot-row { display: flex; gap: 2px; margin-top: 2px; height: 5px; }
+  .dot { width: 4.5px; height: 4.5px; border-radius: 50%; }
+
+  .sec-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .sec-title h2 { font-size: 15px; font-weight: 600; }
+  .sec-sub { font-size: 12px; opacity: 0.78; }
+
+  .ev-list { display: flex; flex-direction: column; gap: 8px; }
+  .ev-item {
+    display: flex;
+    gap: 10px;
+    align-items: stretch;
+    padding: 9px 11px;
+    border-radius: 13px;
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .ev-bar { width: 4px; border-radius: 4px; flex-shrink: 0; }
+  .ev-body { min-width: 0; flex: 1; }
+  .ev-title { font-size: 13.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ev-meta { font-size: 11.5px; opacity: 0.80; margin-top: 2px; }
+  .empty-box { font-size: 13px; opacity: 0.84; padding: 12px 4px; line-height: 1.5; }
+
+  .bottom-bar {
+    position: fixed;
+    left: 0; right: 0; bottom: 0;
+    z-index: 10;
+    background: var(--bar-bg);
+    border-top: 1px solid rgba(255,255,255,0.14);
+    backdrop-filter: blur(12px);
+    padding: 10px 16px;
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+  }
+
+  .sheet-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: rgba(0,0,0,0.55);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .sheet-overlay.show { display: flex; }
+  .sheet {
+    width: 100%;
+    max-width: 560px;
+    background: #0d1d24;
+    border-top-left-radius: 22px;
+    border-top-right-radius: 22px;
+    border: 1px solid rgba(255,255,255,0.18);
+    padding: 16px 16px 24px;
+    max-height: 82vh;
+    overflow-y: auto;
+  }
+  .sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .sheet-head h3 { font-size: 16px; }
+  .close-btn {
+    width: 30px; height: 30px; border-radius: 50%;
+    border: none; background: rgba(255,255,255,0.15); color: #fff; font-size: 18px; cursor: pointer;
+  }
+  .theme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .theme-card {
+    border: 1.5px solid rgba(255,255,255,0.16);
+    border-radius: 14px;
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    padding: 5px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .thumb {
+    height: 46px;
+    border-radius: 10px;
+    background-size: cover;
+    background-position: right center;
+    margin-bottom: 5px;
+  }
+  .t-doomsday { background-image: url("doomsday_widget_bg.webp"); }
+  .t-doom { background-image: url("doom_widget_bg.webp"); }
+  .t-mcu { background-image: url("mcu_widget_bg.webp"); }
+  .t-mcu_ironman { background-image: url("mcu_ironman_widget_bg.webp"); }
+  .t-mcu_spiderman { background-image: url("mcu_spiderman_widget_bg.webp"); }
+  .t-mcu_thor { background-image: url("mcu_thor_widget_bg.webp"); }
+  .t-mcu_strange { background-image: url("mcu_strange_widget_bg.webp"); }
+  .t-ios { background: linear-gradient(180deg, #1a60b6, #5ca3eb); }
+  .t-wallpaper { background: linear-gradient(145deg, #4733a6, #b888cf); }
+  .t-midnight { background: linear-gradient(180deg, #23252c, #15171d); }
+  .t-glass { background: linear-gradient(145deg, #2e2456, #52397a); }
+  .t-transparent { background: repeating-conic-gradient(rgba(255,255,255,0.22) 0% 25%, rgba(255,255,255,0.06) 0% 50%) 50% / 14px 14px; border: 1px dashed rgba(255,255,255,0.45); }
+  .t-label { font-size: 11.5px; font-weight: 600; padding: 0 2px; }
+</style>
+</head>
+<body>
+<div class="backdrop"></div>
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-left">
+      <div class="hero-day" id="heroDay">--</div>
+      <div class="hero-meta">
+        <h1 id="heroTitle">Đang tải…</h1>
+        <div class="lunar-pill" id="heroLunar">--</div>
+      </div>
+    </div>
+    <div class="hero-actions">
+      <button class="btn" onclick="openSystemCalendar()">Lịch gốc</button>
+      <button class="btn btn-accent" onclick="pinWidget()">＋ Thêm Widget</button>
+    </div>
+  </div>
+
+  <div class="grid-layout">
+    <div class="card">
+      <div class="cal-head">
+        <h2 id="monthLabel">Tháng --</h2>
+        <div class="nav-btns">
+          <button class="nav-btn" onclick="shiftMonth(-1)">‹</button>
+          <button class="nav-btn" onclick="goToday()" style="width:auto;padding:0 10px;font-size:12px;">Hôm nay</button>
+          <button class="nav-btn" onclick="shiftMonth(1)">›</button>
+        </div>
+      </div>
+      <div class="weekdays">
+        <div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div>
+      </div>
+      <div class="days" id="daysGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">
+        <h2 id="eventsHeading">Sự kiện sắp tới</h2>
+        <span class="sec-sub" id="eventsSub"></span>
+      </div>
+      <div class="ev-list" id="eventsList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-bar">
+  <button class="btn" onclick="toggleSheet(true)">Giao diện: <span id="themeLabel">Doomsday</span></button>
+  <button class="btn" onclick="refreshWidget()">↻ Làm mới Widget</button>
+</div>
+
+<div class="sheet-overlay" id="themeSheet" onclick="if(event.target===this)toggleSheet(false)">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3>Giao diện & Widget (12 theme)</h3>
+      <button class="close-btn" onclick="toggleSheet(false)">×</button>
+    </div>
+    <div class="theme-grid" id="themeGrid"></div>
+  </div>
+</div>
+
+<script>
+const hasNative = typeof Native !== 'undefined' && Native !== null;
+const THEMES = [
+  ['doomsday', 'Doomsday'],
+  ['doom', 'Doctor Doom'],
+  ['mcu', 'MCU'],
+  ['mcu_ironman', 'Iron Man'],
+  ['mcu_spiderman', 'Spider-Man'],
+  ['mcu_thor', 'Thor'],
+  ['mcu_strange', 'Strange'],
+  ['ios', 'iOS Dễ nhìn'],
+  ['wallpaper', 'Nền tím'],
+  ['midnight', 'Đêm OLED'],
+  ['glass', 'Kính mờ DeX'],
+  ['transparent', 'Trong suốt']
+];
+const VN_DAYS = ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
+
+let currentTheme = (hasNative && Native.getTheme) ? Native.getTheme() : 'doomsday';
+let now = new Date();
+let viewYear = now.getFullYear();
+let viewMonth = now.getMonth() + 1;
+let selectedDateKey = null;
+let allEvents = [];
+let lunarCache = {};
+
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function toKey(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+
+function buildThemeGrid() {
+  const grid = document.getElementById('themeGrid');
+  grid.innerHTML = THEMES.map(([id, name]) => `
+    <button class="theme-card ${id === currentTheme ? 'active' : ''}" data-pick="${id}" onclick="selectTheme('${id}')">
+      <div class="thumb t-${id}"></div>
+      <div class="t-label">${name}</div>
+    </button>
+  `).join('');
+}
+
+function applyTheme(t) {
+  currentTheme = t || 'doomsday';
+  document.documentElement.dataset.theme = currentTheme;
+  const found = THEMES.find(x => x[0] === currentTheme);
+  document.getElementById('themeLabel').textContent = found ? found[1] : currentTheme;
+  document.querySelectorAll('.theme-card').forEach(el => el.classList.toggle('active', el.dataset.pick === currentTheme));
+}
+
+function selectTheme(t) {
+  applyTheme(t);
+  if (hasNative && Native.setTheme) Native.setTheme(t);
+  toggleSheet(false);
+}
+
+function toggleSheet(show) {
+  document.getElementById('themeSheet').classList.toggle('show', show);
+}
+
+function getMonthLunar(y, m) {
+  const k = y + '-' + m;
+  if (lunarCache[k]) return lunarCache[k];
+  if (hasNative && Native.getLunarForMonth) {
+    try {
+      const list = JSON.parse(Native.getLunarForMonth(y, m));
+      const map = {};
+      list.forEach(item => { map[item.d] = item; });
+      lunarCache[k] = map;
+      return map;
+    } catch {}
+  }
+  return {};
+}
+
+function renderHero() {
+  now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1, d = now.getDate();
+  document.getElementById('heroDay').textContent = d;
+  document.getElementById('heroTitle').textContent = `${VN_DAYS[now.getDay()]}, Tháng ${m}/${y}`;
+  const lunMap = getMonthLunar(y, m);
+  const l = lunMap[d];
+  document.getElementById('heroLunar').textContent = l ? `Âm lịch: ${l.full}` : 'Lịch Việt Nam';
+}
+
+function renderCalendar() {
+  document.getElementById('monthLabel').textContent = `Tháng ${viewMonth} / ${viewYear}`;
+  const firstDow = (new Date(viewYear, viewMonth - 1, 1).getDay() + 6) % 7;
+  const daysInMonth = new Date(viewYear, viewMonth, 0).getDate();
+  const todayKey = toKey(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const lunMap = getMonthLunar(viewYear, viewMonth);
+
+  const byDate = {};
+  allEvents.forEach(ev => {
+    if (!byDate[ev.dateKey]) byDate[ev.dateKey] = [];
+    byDate[ev.dateKey].push(ev);
+  });
+
+  let html = '';
+  for (let i = 0; i < firstDow; i++) html += '<div class="day-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const k = toKey(viewYear, viewMonth, d);
+    const l = lunMap[d];
+    const isToday = k === todayKey;
+    const isSel = k === selectedDateKey;
+    const evs = byDate[k] || [];
+    const dots = evs.slice(0, 3).map(e => `<span class="dot" style="background:${e.color}"></span>`).join('');
+    const dow = (firstDow + d - 1) % 7;
+    const isHol = l && l.holiday;
+    const cls = [
+      'day-cell',
+      isToday ? 'today' : '',
+      isSel ? 'selected' : '',
+      (l && l.ld === 1) ? 'lunar-first' : '',
+      isHol ? 'jp-holiday' : '',
+      dow === 6 ? 'sun' : (dow === 5 ? 'sat' : '')
+    ].join(' ');
+    html += `<div class="${cls}" onclick="pickDay('${k}')">
+      <div class="sol">${d}</div>
+      <div class="lun">${l ? l.short : ''}</div>
+      <div class="dot-row">${dots}</div>
+    </div>`;
+  }
+  document.getElementById('daysGrid').innerHTML = html;
+}
+
+function pickDay(k) {
+  selectedDateKey = (selectedDateKey === k) ? null : k;
+  renderCalendar();
+  renderEvents();
+}
+
+function shiftMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth < 1) { viewMonth = 12; viewYear--; }
+  if (viewMonth > 12) { viewMonth = 1; viewYear++; }
+  renderCalendar();
+}
+
+function goToday() {
+  now = new Date();
+  viewYear = now.getFullYear();
+  viewMonth = now.getMonth() + 1;
+  selectedDateKey = null;
+  renderHero();
+  renderCalendar();
+  renderEvents();
+}
+
+function renderEvents() {
+  const listEl = document.getElementById('eventsList');
+  const headEl = document.getElementById('eventsHeading');
+  const subEl = document.getElementById('eventsSub');
+
+  let holidayHtml = '';
+  if (selectedDateKey) {
+    const [sy, sm, sd] = selectedDateKey.split('-').map(Number);
+    const l = getMonthLunar(sy, sm)[sd];
+    if (l && l.holiday) {
+      holidayHtml = `<div class="ev-item"><div class="ev-bar" style="background:#ff6b6b"></div><div class="ev-body"><div class="ev-title" style="color:#ff8a8a">${l.holiday}</div><div class="ev-meta">Ngày lễ đỏ Nhật Bản · ${l.full}</div></div></div>`;
+    } else if (l) {
+      holidayHtml = `<div class="ev-item"><div class="ev-bar" style="background:var(--accent)"></div><div class="ev-body"><div class="ev-title">Âm lịch: ${l.full}</div><div class="ev-meta">Ngày ${sd}/${sm}/${sy}</div></div></div>`;
+    }
+  }
+
+  const perm = !hasNative || !Native.hasCalendarPermission || Native.hasCalendarPermission();
+  if (!perm) {
+    headEl.textContent = 'Cần cấp quyền Lịch';
+    subEl.textContent = '';
+    listEl.innerHTML = holidayHtml + `<div class="empty-box">Cấp quyền đọc Lịch để hiển thị thêm chấm sự kiện từ Lịch Samsung & Google Calendar.<br><br>
+      <button class="btn btn-accent" onclick="requestPerm()">Cấp quyền đọc Lịch</button></div>`;
+    return;
+  }
+
+  const filtered = selectedDateKey ? allEvents.filter(e => e.dateKey === selectedDateKey) : allEvents.slice(0, 12);
+  headEl.textContent = selectedDateKey ? `Ngày ${selectedDateKey.split('-').reverse().join('/')}` : 'Sự kiện sắp tới';
+  subEl.textContent = filtered.length ? `${filtered.length} mục` : '';
+
+  if (!filtered.length) {
+    listEl.innerHTML = holidayHtml + `<div class="empty-box">Không có sự kiện nào${selectedDateKey ? ' trong ngày này' : ' trong 30 ngày tới'}.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = holidayHtml + filtered.map(ev => `
+    <div class="ev-item">
+      <div class="ev-bar" style="background:${ev.color}"></div>
+      <div class="ev-body">
+        <div class="ev-title">${ev.title.replace(/</g, '&lt;')}</div>
+        <div class="ev-meta">${ev.whenLabel}${ev.location ? ' · ' + ev.location.replace(/</g, '&lt;') : ''}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function refreshAll() {
+  if (hasNative && Native.getTheme) currentTheme = Native.getTheme();
+  applyTheme(currentTheme);
+  if (hasNative && Native.getEventsJson) {
+    try { allEvents = JSON.parse(Native.getEventsJson()); } catch { allEvents = []; }
+  }
+  renderHero();
+  renderCalendar();
+  renderEvents();
+}
+
+function requestPerm() { if (hasNative && Native.requestCalendarPermission) Native.requestCalendarPermission(); }
+function pinWidget() { if (hasNative && Native.pinWidget) Native.pinWidget(); }
+function openSystemCalendar() { if (hasNative && Native.openSystemCalendar) Native.openSystemCalendar(); }
+function refreshWidget() { if (hasNative && Native.refreshWidget) Native.refreshWidget(); }
+
+buildThemeGrid();
+refreshAll();
+</script>
+</body>
+</html>

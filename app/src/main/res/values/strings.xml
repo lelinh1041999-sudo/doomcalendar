@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="open_calendar">Lịch. Chạm để mở ứng dụng.</string>
+    <string name="refresh_calendar">Chạm để làm mới lịch.</string>
+    <string name="switch_theme">Chạm để đổi giao diện widget.</string>
+    <string name="widget_description">Lịch tiếng Việt + Âm lịch và sự kiện sắp tới với 9 giao diện MCU &amp; Doomsday, tối ưu cho Samsung DeX.</string>
+    <string name="widget_placeholder">"Doom Calendar
+Chạm để mở và cấp quyền Lịch"</string>
+</resources>
