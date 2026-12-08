@@ -7,6 +7,7 @@ import android.graphics.Canvas;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
+import android.graphics.RadialGradient;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.Shader;
@@ -202,6 +203,12 @@ final class CalendarWidgetPainter {
                 borderColor = 0x00000000;
                 accentColor = 0xFF6EE7B7;
                 break;
+            case "liquid_glass":
+                artTheme = false;
+                drawLiquidGlassBg(canvas, p, card, w, h);
+                borderColor = 0x00000000;
+                accentColor = 0xFFE0F2FE;
+                break;
             default:
                 artTheme = false;
                 p.setShader(new LinearGradient(0.0f, 0.0f, 0.0f, h,
@@ -378,14 +385,57 @@ final class CalendarWidgetPainter {
             }
         }
 
-        // 6. Subtle inner border
+        // 6. Subtle inner border (or specular Liquid Glass double rim)
         p.clearShadowLayer();
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.2f);
-        p.setColor(borderColor);
-        canvas.drawRoundRect(new RectF(0.6f, 0.6f, w - 0.6f, h - 0.6f), 23.4f, 23.4f, p);
+        if ("liquid_glass".equals(theme)) {
+            drawLiquidGlassRim(canvas, p, w, h);
+        } else if (borderColor != 0) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(1.2f);
+            p.setColor(borderColor);
+            canvas.drawRoundRect(new RectF(0.6f, 0.6f, w - 0.6f, h - 0.6f), 23.4f, 23.4f, p);
+        }
         canvas.restore();
         return bitmap;
+    }
+
+    private static void drawLiquidGlassBg(Canvas canvas, Paint p, RectF card, float w, float h) {
+        // Pure neutral translucent glass (no colored blotches, no harsh horizontal band)
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(new LinearGradient(
+            0.0f, 0.0f, w, h,
+            new int[]{0x38FFFFFF, 0x20FFFFFF, 0x2CFFFFFF},
+            new float[]{0.0f, 0.5f, 1.0f},
+            Shader.TileMode.CLAMP
+        ));
+        canvas.drawRect(card, p);
+        // Subtle dark-glass depth layer so white text stays crisp on light pastel wallpapers
+        p.setShader(null);
+        p.setColor(0x18101420);
+        canvas.drawRect(card, p);
+    }
+
+    private static void drawLiquidGlassRim(Canvas canvas, Paint p, float w, float h) {
+        // Soft inner specular edge refraction (thin 3px feathered rim)
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(3.0f);
+        p.setShader(new LinearGradient(
+            0.0f, 0.0f, w, h,
+            new int[]{0x42FFFFFF, 0x08FFFFFF, 0x08FFFFFF, 0x36FFFFFF},
+            new float[]{0.0f, 0.30f, 0.72f, 1.0f},
+            Shader.TileMode.CLAMP
+        ));
+        canvas.drawRoundRect(new RectF(2.0f, 2.0f, w - 2.0f, h - 2.0f), 22.0f, 22.0f, p);
+        // Razor-crisp outer iOS 26 glass bevel rim
+        p.setStrokeWidth(1.1f);
+        p.setShader(new LinearGradient(
+            0.0f, 0.0f, w, h,
+            new int[]{0xE8FFFFFF, 0x3AFFFFFF, 0x28FFFFFF, 0xC8FFFFFF},
+            new float[]{0.0f, 0.32f, 0.68f, 1.0f},
+            Shader.TileMode.CLAMP
+        ));
+        canvas.drawRoundRect(new RectF(0.6f, 0.6f, w - 0.6f, h - 0.6f), 23.4f, 23.4f, p);
+        p.setShader(null);
     }
 
     private static void drawHaloText(Canvas c, Paint p, String s, float x, float y, float size, int color, boolean medium, boolean halo) {

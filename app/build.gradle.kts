@@ -10,8 +10,8 @@ android {
         applicationId = "vn.linh.doomcalendar"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 8
+        versionName = "1.5.2"
     }
 
     buildTypes {

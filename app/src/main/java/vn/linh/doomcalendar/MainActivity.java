@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
                 return Color.rgb(46, 36, 86);
             case "transparent":
                 return Color.rgb(18, 24, 38);
+            case "liquid_glass":
+                return Color.rgb(24, 34, 54);
             default:
                 return Color.rgb(27, 100, 186);
         }

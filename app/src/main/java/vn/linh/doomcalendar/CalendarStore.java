@@ -16,7 +16,8 @@ final class CalendarStore {
         "wallpaper",
         "midnight",
         "glass",
-        "transparent"
+        "transparent",
+        "liquid_glass"
     };
 
     private CalendarStore() {
